@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Wine Night</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loading" class="loading-overlay hidden">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- ── SCREEN: Create Party ── -->
+  <div id="screen-create" class="screen active">
+    <div class="center-wrap">
+      <div class="card">
+        <div class="logo">🍷</div>
+        <h1>Wine Night</h1>
+        <p>Host a blind tasting. Guests score and guess each wine from their phone.</p>
+        <label class="field-label" for="party-name">Name your party</label>
+        <input type="text" id="party-name" placeholder="e.g. Blind Tasting 2026" maxlength="50">
+        <button onclick="createParty()">Create Party</button>
+        <p>An app by: Andrew Q. Philips</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCREEN: Host Dashboard ── -->
+  <div id="screen-host" class="screen">
+    <header>
+      <div class="header-main">
+        <h1 id="host-party-name"></h1>
+        <span id="host-score-count" class="header-badge">0 scores</span>
+      </div>
+    </header>
+    <main>
+
+      <!-- Wines -->
+      <section>
+        <h2>Wines</h2>
+        <div id="wine-list"><p class="empty-msg">No wines added yet.</p></div>
+
+        <div class="add-wine-form">
+          <div class="add-wine-header">
+            <h3 id="add-wine-title">Add a Wine</h3>
+            <button id="cancel-edit-btn" class="btn-text hidden" onclick="cancelEdit()">Cancel</button>
+          </div>
+          <label class="field-label">Wine Name (optional)</label>
+          <input type="text" id="new-wine-name" placeholder="e.g. Tom's Vineyard">
+          <label class="field-label">True Variety</label>
+          <input type="text" id="new-wine-variety" placeholder="e.g. Malbec">
+          <label class="field-label">True Region</label>
+          <input type="text" id="new-wine-region" placeholder="e.g. Argentina">
+          <button id="add-wine-btn" onclick="addWine()">Add Wine</button>
+        </div>
+      </section>
+
+      <!-- Extra Guess Options -->
+      <section>
+        <h2>Extra Guess Options</h2>
+        <p>Wines you add automatically appear in guest dropdowns. Add extras here to include additional wrong choices and make the game harder.</p>
+
+        <div class="extra-options-group">
+          <label class="field-label">Add variety option</label>
+          <div class="inline-row">
+            <input type="text" id="extra-variety" placeholder="e.g. Pinot Noir">
+            <button class="btn-inline" onclick="addExtraVariety()">Add</button>
+          </div>
+          <div id="extra-varieties-list" class="tag-list"></div>
+        </div>
+
+        <div class="extra-options-group">
+          <label class="field-label">Add region option</label>
+          <div class="inline-row">
+            <input type="text" id="extra-region" placeholder="e.g. France">
+            <button class="btn-inline" onclick="addExtraRegion()">Add</button>
+          </div>
+          <div id="extra-regions-list" class="tag-list"></div>
+        </div>
+      </section>
+
+      <!-- Actions -->
+      <section class="host-actions">
+        <button class="btn-secondary" onclick="showQR()">📱 Show Guest QR Code</button>
+        <button class="btn-secondary" onclick="previewResults()">👁 Preview Live Results</button>
+        <button class="btn-danger" onclick="closeParty()">Close Party &amp; View Results</button>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ── SCREEN: Guest Name ── -->
+  <div id="screen-guest-name" class="screen">
+    <div class="center-wrap">
+      <div class="card">
+        <div class="logo">🍷</div>
+        <h1 id="guest-party-title"></h1>
+        <p>Enter your first and last name to start scoring wines.</p>
+        <label class="field-label" for="guest-name-input">Your name</label>
+        <input type="text" id="guest-name-input" placeholder="e.g. Alice" maxlength="40">
+        <button onclick="submitGuestName()">Join the Tasting</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SCREEN: Guest Wine List ── -->
+  <div id="screen-guest-wines" class="screen">
+    <header>
+      <div class="header-main">
+        <h1 id="guest-greeting"></h1>
+        <button class="btn-refresh" onclick="loadGuestWineList()" title="Refresh">↻</button>
+      </div>
+    </header>
+    <main>
+      <p class="hint">Tap a wine to score it. You can update scores any time before the host closes the party. Feel free to get crunk---just don't lose those tasting skills!</p>
+      <div id="guest-wine-list"></div>
+    </main>
+  </div>
+
+  <!-- ── SCREEN: Score a Wine ── -->
+  <div id="screen-score" class="screen">
+    <header>
+      <button class="btn-back" onclick="backToWineList()">← Back</button>
+      <h1 id="score-wine-label"></h1>
+    </header>
+    <main>
+      <div class="score-form">
+
+        <label class="field-label">Your Score (0–10)</label>
+        <div class="score-row">
+          <input type="range" id="score-slider" min="0" max="10" step="0.5" value="5"
+                 oninput="updateScoreDisplay(this.value)">
+          <span id="score-display">5</span>
+        </div>
+
+        <label class="field-label">Variety Guess</label>
+        <select id="variety-select">
+          <option value="">Select a variety…</option>
+        </select>
+
+        <label class="field-label">Region Guess</label>
+        <select id="region-select">
+          <option value="">Select a region…</option>
+        </select>
+
+        <button onclick="submitScore()">Submit Score</button>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ── SCREEN: Results ── -->
+  <div id="screen-results" class="screen">
+    <header>
+      <div class="header-main">
+        <h1>🏆 Results</h1>
+        <span id="results-party-name" class="header-badge"></span>
+      </div>
+      <div class="results-subheader">
+        <button id="btn-back-dashboard" class="btn-text hidden" onclick="backToDashboard()">← Dashboard</button>
+        <button class="btn-text" onclick="printResults()">🖨 Print</button>
+      </div>
+    </header>
+    <main>
+      <div id="awards-section"></div>
+      <div id="leaderboard-section"></div>
+      <div id="wine-breakdown-section"></div>
+    </main>
+  </div>
+
+  <!-- ── MODAL: QR Code ── -->
+  <div id="modal-qr" class="modal hidden" onclick="hideQR()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="btn-close" onclick="hideQR()">✕</button>
+      <h2>Guests scan to join</h2>
+      <div id="qr-code"></div>
+      <p id="guest-url-display"></p>
+    </div>
+  </div>
+
+  <!-- Firebase v9 compat -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <!-- QR Code -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Config (user fills this in) -->
+  <script src="firebase-config.js"></script>
+  <!-- App logic -->
+  <script src="app.js"></script>
+</body>
+</html>
